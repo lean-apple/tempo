@@ -709,7 +709,7 @@ impl TestNodeBuilder {
     }
 
     /// Helper to build chain spec from genesis
-    fn build_chain_spec(&self) -> eyre::Result<TempoChainSpec> {
+    pub(crate) fn build_chain_spec(&self) -> eyre::Result<TempoChainSpec> {
         let mut genesis: serde_json::Value = serde_json::from_str(&self.genesis_content)?;
         if let Some(gas_limit) = &self.custom_gas_limit {
             genesis["gasLimit"] = serde_json::json!(gas_limit);

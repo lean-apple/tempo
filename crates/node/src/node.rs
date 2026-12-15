@@ -455,6 +455,7 @@ where
             ctx.node.provider.clone(),
             ctx.node.components.evm_config.clone(),
         );
+        let is_dev = ctx.config.dev.dev;
 
         self.inner
             .launch_add_ons_with(ctx, move |container| {
@@ -481,6 +482,13 @@ where
                 )?;
                 modules.merge_if_module_configured(RethRpcModule::Admin, admin.into_rpc())?;
                 modules.merge_if_module_configured(RethRpcModule::Eth, eth_config.into_rpc())?;
+
+                // `debug_clearTxpool` lets any caller empty the pool, so outside `--dev` it stays
+                // on IPC only. Operators can also use `admin_clearTxpool`.
+                if !is_dev {
+                    modules.remove_http_method("debug_clearTxpool");
+                    modules.remove_ws_method("debug_clearTxpool");
+                }
 
                 Ok(())
             })
